@@ -1,0 +1,1 @@
+{"uuid": "e65cc85a-7a79-4721-904a-332cc9f1a7ec", "befores": [{"name": "missing_field", "status": "passed", "start": 1796991300756, "stop": 1796991300756}], "afters": [{"name": "missing_field::<lambda>", "start": 1796991300836}], "start": 1796991300756, "stop": 1796991300836}
