@@ -1,14 +1,12 @@
 import allure
 
+from api.order_api import get_order_list
+
 class TestGetOrderList:
 
     @allure.title("Получение списка заказов")
-    def test_get_order_list_success(
-        self, api_session, base_url
-    ):
-        response = api_session.get(
-            f"{base_url}/api/v1/orders"
-        )
+    def test_get_order_list_success(self, api_session):
+        response = get_order_list(api_session)
 
         assert response.status_code == 200
 

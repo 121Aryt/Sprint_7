@@ -1,9 +1,8 @@
 import pytest
 import requests
-import random
-import string
 
-BASE_URL = "https://qa-scooter.praktikum-services.ru"
+from api.courier_api import create_courier, login_courier, delete_courier
+from helpers.generators import generate_courier_data
 
 @pytest.fixture
 def api_session():
@@ -12,41 +11,26 @@ def api_session():
     session.close()
 
 @pytest.fixture
-def base_url():
-    return BASE_URL
-
-def generate_random_string(length=10):
-    letters = string.ascii_lowercase
-    return ''.join(random.choice(letters) for _ in range(length))
-
-@pytest.fixture
 def courier_data():
-    return {
-        "login": generate_random_string(),
-        "password": generate_random_string(),
-        "firstName": generate_random_string()
-    }
+    return generate_courier_data()
 
 @pytest.fixture
-def registered_courier(api_session, base_url):
-    courier = {
-        "login": generate_random_string(),
-        "password": generate_random_string(),
-        "firstName": generate_random_string()
-    }
+def registered_courier(api_session):
+    courier = generate_courier_data()
 
-    response = api_session.post(
-        f"{base_url}/api/v1/courier",
-        json=courier
-    )
+    response = create_courier(api_session, courier)
 
-    assert response.status_code == 201
+    if response.status_code != 201:
+        raise RuntimeError(
+            f"Не удалось создать тестового курьера: "
+            f"{response.status_code}, {response.text}"
+        )
 
     yield courier
 
-    login_response = api_session.post(
-        f"{base_url}/api/v1/courier/login",
-        json={
+    login_response = login_courier(
+        api_session,
+        {
             "login": courier["login"],
             "password": courier["password"]
         }
@@ -56,6 +40,4 @@ def registered_courier(api_session, base_url):
         courier_id = login_response.json().get("id")
 
         if courier_id:
-            api_session.delete(
-                f"{base_url}/api/v1/courier/{courier_id}"
-            )
+            delete_courier(api_session, courier_id)
